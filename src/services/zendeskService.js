@@ -85,11 +85,14 @@ export async function postTipComment(
     }\nLightning Address: ${lightningAddress}`;
 
     // Update the ticket by appending a comment with specified visibility
+    // Zendesk API expects a plain object for the request body; JSON.stringify
+    // interferes with the SDK's internal handling and results in a malformed
+    // payload. Pass the object directly so the SDK serializes it correctly.
     await client.request({
       url: `/api/v2/tickets/${ticketId}.json`,
       type: "PUT",
       contentType: "application/json",
-      data: JSON.stringify({ ticket: { comment: { body, public: isPublic } } }),
+      data: { ticket: { comment: { body, public: isPublic } } },
     });
 
     logger.log(`[Zendesk Service] Tip comment posted successfully (${isPublic ? 'public' : 'private'})`);
